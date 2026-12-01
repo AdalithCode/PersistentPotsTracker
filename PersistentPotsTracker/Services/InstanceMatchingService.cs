@@ -61,12 +61,12 @@ public class InstanceMatchingService
         return hasNewActivity;
     }
 
-    public bool TryMatch(IReadOnlyCollection<TrackerData> trackers, HashSet<int> localFates, HashSet<int> localCEs, string datacenter)
+    public bool TryMatch(IReadOnlyCollection<TrackerData> trackers, HashSet<int> localFates, HashSet<int> localCEs, string datacenter, uint territoryId)
     {
         if (MatchedTrackerId.HasValue || trackers.Count == 0)
             return false;
 
-        var match = FindMatch(trackers, localFates, localCEs, datacenter, out int candidateCount);
+        var match = FindMatch(trackers, localFates, localCEs, datacenter, territoryId, out int candidateCount);
 
         if (match.HasValue)
         {
@@ -98,6 +98,7 @@ public class InstanceMatchingService
         HashSet<int> localFates,
         HashSet<int> localCEs,
         string datacenter,
+        uint territoryId,
         out int candidateCount)
     {
         candidateCount = 0;
@@ -110,6 +111,10 @@ public class InstanceMatchingService
 
         foreach (var tracker in trackers)
         {
+            // Activity from the other Horn must never identify our instance.
+            if (tracker.Territory != territoryId)
+                continue;
+
             // Match within the current region's tracker pool. EU reports can
             // use either Chaos or Light; unknown datacenters remain unfiltered.
             var matchesDatacenter = datacenter switch

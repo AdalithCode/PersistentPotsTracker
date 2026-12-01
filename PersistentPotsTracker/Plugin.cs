@@ -241,7 +241,7 @@ public sealed class Plugin : IDalamudPlugin
         if (instanceMatchingService.CheckForNewActivity(localFates, localCEs) && !MatchedTrackerId.HasValue)
             trackerService.OnNewActivity(now);
 
-        if (instanceMatchingService.TryMatch(Trackers, localFates, localCEs, GetCurrentDatacenter()))
+        if (instanceMatchingService.TryMatch(Trackers, localFates, localCEs, GetCurrentDatacenter(), ClientState.TerritoryType))
             trackerService.OnMatchFound();
     }
 
