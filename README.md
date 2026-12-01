@@ -90,7 +90,7 @@ The API uses instance identifiers that aren't directly available through Dalamud
 
 To work around this, the plugin compares the FATEs and Critical Engagements currently active in your instance against the activity reported by FFXIVTracker.
 
-When it finds a unique match, that instance is highlighted in the table.
+The strongest matching candidate is highlighted in the table. Matching CE activity takes priority, with recent matching FATEs providing additional evidence. The prediction is rechecked every two seconds against the latest available tracker data and can change or clear as activity changes. Ties retain the current prediction only while it remains among the strongest candidates; otherwise no instance is highlighted.
 
 **This feature is experimental.** It can take some time to find a match, and sometimes it picks the wrong instance. If you're relying on a particular spawn, double-check the instance against the website.
 

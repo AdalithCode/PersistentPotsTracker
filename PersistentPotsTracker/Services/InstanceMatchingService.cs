@@ -63,18 +63,21 @@ public class InstanceMatchingService
 
     public bool TryMatch(IReadOnlyCollection<TrackerData> trackers, HashSet<int> localFates, HashSet<int> localCEs, string datacenter, uint territoryId)
     {
-        if (MatchedTrackerId.HasValue || trackers.Count == 0)
-            return false;
+        var match = FindMatch(trackers, localFates, localCEs, datacenter, territoryId, MatchedTrackerId, out int candidateCount);
 
-        var match = FindMatch(trackers, localFates, localCEs, datacenter, territoryId, out int candidateCount);
+        if (match == MatchedTrackerId)
+            return match.HasValue;
+
+        MatchedTrackerId = match;
 
         if (match.HasValue)
         {
-            MatchedTrackerId = match.Value;
             pluginLog.Information(
-                $"Matched tracker {match.Value} on {datacenter} ({localFates.Count} fates, {localCEs.Count} CEs locally)");
+                $"Predicted tracker {match.Value} on {datacenter} ({localFates.Count} fates, {localCEs.Count} CEs locally)");
             return true;
         }
+
+        pluginLog.Debug("Cleared instance prediction: current evidence no longer supports it.");
 
         if (candidateCount > 1)
             pluginLog.Debug($"{candidateCount} trackers fit the local activity, waiting for more to go on.");
@@ -99,6 +102,7 @@ public class InstanceMatchingService
         HashSet<int> localCEs,
         string datacenter,
         uint territoryId,
+        int? currentTrackerId,
         out int candidateCount)
     {
         candidateCount = 0;
@@ -108,6 +112,8 @@ public class InstanceMatchingService
 
         long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         int? matchingTrackerId = null;
+        var bestScore = (CEs: 0, Fates: 0);
+        var currentIsBest = false;
 
         foreach (var tracker in trackers)
         {
@@ -128,22 +134,34 @@ public class InstanceMatchingService
             if (!matchesDatacenter)
                 continue;
 
-            if (!TrackerFitsLocal(tracker, localFates, localCEs, now))
+            var score = GetMatchScore(tracker, localFates, localCEs, now);
+            if (score == (0, 0))
                 continue;
 
-            candidateCount++;
-            matchingTrackerId = tracker.Id;
+            var comparison = score.CompareTo(bestScore);
+            if (comparison > 0)
+            {
+                bestScore = score;
+                matchingTrackerId = tracker.Id;
+                candidateCount = 1;
+                currentIsBest = tracker.Id == currentTrackerId;
+            }
+            else if (comparison == 0)
+            {
+                candidateCount++;
+                currentIsBest |= tracker.Id == currentTrackerId;
+            }
         }
 
-        // Only commit on a unique candidate. A wrong match poisons the timers,
-        // which costs more than waiting for the next poll.
-        return candidateCount == 1 ? matchingTrackerId : null;
+        // Prefer stronger evidence immediately. A tie can retain a supported
+        // prediction, but must not choose an arbitrary new instance.
+        return candidateCount == 1 ? matchingTrackerId : currentIsBest ? currentTrackerId : null;
     }
 
-    private static bool TrackerFitsLocal(TrackerData tracker, HashSet<int> localFates, HashSet<int> localCEs, long now)
+    private static (int CEs, int Fates) GetMatchScore(TrackerData tracker, HashSet<int> localFates, HashSet<int> localCEs, long now)
     {
         bool hasActiveCE = false;
-        bool hasMatchingCE = false;
+        var matchingCEs = new HashSet<int>();
         bool hasConflictingCE = false;
 
         foreach (var ce in tracker.GetEncounters())
@@ -154,24 +172,27 @@ public class InstanceMatchingService
             hasActiveCE = true;
 
             if (localCEs.Contains(ce.FateId))
-                hasMatchingCE = true;
+                matchingCEs.Add(ce.FateId);
             else
                 hasConflictingCE = true;
         }
 
-        // CEs are the stronger signal: if we're in one, the tracker has to be
-        // running that one and nothing else.
-        if (localCEs.Count > 0)
-            return hasMatchingCE && !hasConflictingCE;
+        // Contradictory CE activity rules a candidate out. Matching CEs rank
+        // ahead of FATE evidence, with FATE overlap breaking ties.
+        if (hasConflictingCE ||
+            (localCEs.Count > 0 && matchingCEs.Count == 0) ||
+            (localCEs.Count == 0 && hasActiveCE))
+            return (0, 0);
 
-        // No local CE, so a tracker with a live CE is a different instance.
-        if (hasActiveCE)
-            return false;
-
-        return tracker.GetFates().Any(fate =>
+        var matchingFates = tracker.GetFates().Where(fate =>
             fate.SpawnTime > 0 &&
             fate.SpawnTime <= now &&
             now - fate.SpawnTime <= RecentFateWindowSeconds &&
-            localFates.Contains(fate.FateId));
+            localFates.Contains(fate.FateId))
+            .Select(fate => fate.FateId)
+            .Distinct()
+            .Count();
+
+        return (matchingCEs.Count, matchingFates);
     }
 }

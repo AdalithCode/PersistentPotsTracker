@@ -145,7 +145,7 @@ public class MainWindow : Window
         if (plugin.MatchedTrackerId.HasValue)
         {
             ImGui.SameLine();
-            ImGui.TextColored(SuccessColor, "Current instance identified");
+            ImGui.TextColored(SuccessColor, "Instance prediction available");
         }
 
         if (lifestreamEnabled && !lifestreamAvailable)
