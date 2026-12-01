@@ -2,7 +2,6 @@ using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
-using Lumina.Excel.Sheets;
 using PersistentPotsTracker.Models;
 using PersistentPotsTracker.Services;
 using PersistentPotsTracker.Windows;
@@ -16,6 +15,8 @@ public sealed class Plugin : IDalamudPlugin
 {
     private const string CommandName = "/pots";
     private const string SettingsCommandName = "/potssettings";
+    private const uint SouthHornTerritory = 1252;
+    private const uint NorthHornTerritory = 1346;
 
     // The local FATE/CE scan and match attempt run on this interval rather
     // than every frame.
@@ -24,7 +25,6 @@ public sealed class Plugin : IDalamudPlugin
     private readonly IDalamudPluginInterface pluginInterface;
     private readonly ICommandManager commandManager;
     private readonly IFramework framework;
-    private readonly IDataManager dataManager;
     private readonly IPlayerState playerState;
 
     private readonly TrackerService trackerService;
@@ -69,7 +69,6 @@ public sealed class Plugin : IDalamudPlugin
         this.pluginInterface = pluginInterface;
         this.commandManager = commandManager;
         this.framework = framework;
-        this.dataManager = dataManager;
         this.playerState = playerState;
 
         ClientState = clientState;
@@ -191,17 +190,8 @@ public sealed class Plugin : IDalamudPlugin
         _ => "Unknown"
     };
 
-    private bool IsHornTerritory(uint territoryId)
-    {
-        var territory = dataManager.GetExcelSheet<TerritoryType>().GetRowOrDefault(territoryId);
-        if (territory == null)
-            return false;
-
-        var name = territory.Value.PlaceName.Value.Name.ToString();
-
-        return name.Contains("South Horn", StringComparison.OrdinalIgnoreCase) ||
-               name.Contains("North Horn", StringComparison.OrdinalIgnoreCase);
-    }
+    private static bool IsHornTerritory(uint territoryId) =>
+        territoryId is SouthHornTerritory or NorthHornTerritory;
 
     private void OnTerritoryChanged(uint territoryId)
     {
