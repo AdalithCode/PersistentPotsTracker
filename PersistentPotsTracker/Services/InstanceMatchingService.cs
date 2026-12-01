@@ -105,21 +105,22 @@ public class InstanceMatchingService
         if (localFates.Count == 0 && localCEs.Count == 0)
             return null;
 
-        // Unknown datacenter (id 0) means don't filter by it.
-
-        int datacenterId = datacenter switch
-        {
-            "Aether" or "Primal" or "Crystal" or "Dynamis" or "North America" => 4,
-            "Materia" => 9,
-            _ => 0
-        };
-
         long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         int? matchingTrackerId = null;
 
         foreach (var tracker in trackers)
         {
-            if (datacenterId != 0 && tracker.Datacenter != datacenterId)
+            // Match within the current region's tracker pool. EU reports can
+            // use either Chaos or Light; unknown datacenters remain unfiltered.
+            var matchesDatacenter = datacenter switch
+            {
+                "Aether" or "Primal" or "Crystal" or "Dynamis" or "North America" => tracker.Datacenter == 4,
+                "Chaos" or "Light" or "Europe" => tracker.Datacenter is 6 or 7,
+                "Materia" => tracker.Datacenter == 9,
+                _ => true
+            };
+
+            if (!matchesDatacenter)
                 continue;
 
             if (!TrackerFitsLocal(tracker, localFates, localCEs, now))
