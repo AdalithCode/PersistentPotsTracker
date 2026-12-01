@@ -347,7 +347,7 @@ public class MainWindow : Window
     // the travel panel.
     private static bool CanTravel(PotTableRow row) =>
         row.Zone is "North Horn" or "South Horn" &&
-        row.Datacenter is "Aether" or "Primal" or "Crystal" or "Dynamis" or "Materia";
+        row.Datacenter is "Aether" or "Primal" or "Crystal" or "Dynamis" or "Chaos" or "Light" or "Materia";
 
     private void DrawTravelSelection(PotTableRow? row)
     {

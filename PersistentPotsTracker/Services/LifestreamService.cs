@@ -61,7 +61,7 @@ public sealed class LifestreamService
         var currentRegion = GetRegion(currentDatacenter);
         var homeRegion = GetRegion(homeDatacenter);
 
-        if (destinationRegion is not ("North America" or "Materia"))
+        if (destinationRegion is not ("North America" or "Europe" or "Materia"))
         {
             message = "Unsupported region.";
             return false;
@@ -91,7 +91,12 @@ public sealed class LifestreamService
         }
         else
         {
-            var destinationDatacenter = destinationRegion == "North America" ? "Aether" : "Materia";
+            var destinationDatacenter = destinationRegion switch
+            {
+                "North America" => "Aether",
+                "Europe" => row.Datacenter is "Light" ? "Light" : "Chaos",
+                _ => "Materia"
+            };
             command = $"{destinationDatacenter},{occultCommand}";
         }
 
@@ -123,10 +128,12 @@ public sealed class LifestreamService
         return true;
     }
 
-    private static string GetRegion(string datacenter) =>
-        datacenter is "Aether" or "Primal" or "Crystal" or "Dynamis" or "North America"
-            ? "North America"
-            : datacenter;
+    private static string GetRegion(string datacenter) => datacenter switch
+    {
+        "Aether" or "Primal" or "Crystal" or "Dynamis" or "North America" => "North America",
+        "Chaos" or "Light" or "Europe" => "Europe",
+        _ => datacenter
+    };
 
     private static bool IsValidWorldName(string name) =>
         !string.IsNullOrWhiteSpace(name) && name.All(char.IsAsciiLetter);

@@ -152,10 +152,12 @@ public sealed class PotMapService
         ShowOnMap(row);
     }
 
-    private static string GetRegion(string datacenter) =>
-        datacenter is "Aether" or "Primal" or "Crystal" or "Dynamis" or "North America"
-            ? "North America"
-            : datacenter;
+    private static string GetRegion(string datacenter) => datacenter switch
+    {
+        "Aether" or "Primal" or "Crystal" or "Dynamis" or "North America" => "North America",
+        "Chaos" or "Light" or "Europe" => "Europe",
+        _ => datacenter
+    };
 
     private bool HasArrived(PotTableRow row, uint currentTerritory)
     {
