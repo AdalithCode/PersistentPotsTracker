@@ -142,7 +142,8 @@ public sealed class TrackerService : IDisposable
 
         wasWindowOpen = isWindowOpen;
 
-        if (isWindowOpen && now - lastRefresh >= RefreshInterval)
+        // The overlay also consumes predictions while the main window is closed.
+        if ((isWindowOpen || configuration.ShowPotOverlay) && now - lastRefresh >= RefreshInterval)
             refreshPending = true;
 
         if (refreshPending && !isRefreshing && now >= nextAllowedRequest)
