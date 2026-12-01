@@ -16,6 +16,7 @@ public class Configuration : IPluginConfiguration
     public bool ShowCrystal { get; set; } = true;
     public bool ShowDynamis { get; set; } = true;
     public bool ShowMateria { get; set; } = true;
+    public bool ShowEurope { get; set; } = true;
 
     [JsonIgnore]
     public bool ShowNorthAmerica

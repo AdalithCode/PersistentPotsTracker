@@ -174,7 +174,7 @@ public sealed class TrackerService : IDisposable
         refreshPending = false;
 
 
-        var datacenters = new List<int>(2);
+        var datacenters = new List<int>(4);
 
         if (configuration.ShowAether ||
             configuration.ShowPrimal ||
@@ -186,6 +186,12 @@ public sealed class TrackerService : IDisposable
 
         if (configuration.ShowMateria)
             datacenters.Add(9);
+
+        if (configuration.ShowEurope)
+        {
+            datacenters.Add(6); // Chaos
+            datacenters.Add(7); // Light
+        }
 
 
         if (datacenters.Count == 0)

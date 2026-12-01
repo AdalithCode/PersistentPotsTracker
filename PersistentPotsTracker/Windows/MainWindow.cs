@@ -25,6 +25,7 @@ public class MainWindow : Window
     private static readonly Dictionary<string, Vector4> RegionRowColors = new()
     {
         ["North America"] = new(0.65f, 0.25f, 0.80f, 0.40f),
+        ["Europe"] = new(0.20f, 0.55f, 0.85f, 0.40f),
         ["Materia"] = new(0.90f, 0.65f, 0.10f, 0.40f),
     };
 
@@ -104,6 +105,8 @@ public class MainWindow : Window
 
         var changed = false;
         changed |= DrawFilter("North America", config.ShowNorthAmerica, v => config.ShowNorthAmerica = v);
+        ImGui.SameLine();
+        changed |= DrawFilter("Europe", config.ShowEurope, v => config.ShowEurope = v);
         ImGui.SameLine();
         changed |= DrawFilter("Materia", config.ShowMateria, v => config.ShowMateria = v);
 
@@ -333,10 +336,12 @@ public class MainWindow : Window
     private static void SetRowBackground(Vector4 color) =>
         ImGui.TableSetBgColor(ImGuiTableBgTarget.RowBg0, ImGui.ColorConvertFloat4ToU32(color));
 
-    private static string GetRegionName(string datacenter) =>
-        datacenter is "Aether" or "Primal" or "Crystal" or "Dynamis"
-            ? "North America"
-            : datacenter;
+    private static string GetRegionName(string datacenter) => datacenter switch
+    {
+        "Aether" or "Primal" or "Crystal" or "Dynamis" => "North America",
+        "Chaos" or "Light" => "Europe",
+        _ => datacenter
+    };
 
     // Whether the row has a known destination. Used by the row hover logic and
     // the travel panel.
