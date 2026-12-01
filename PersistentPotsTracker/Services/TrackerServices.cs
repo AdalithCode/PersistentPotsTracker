@@ -269,9 +269,9 @@ public sealed class TrackerService : IDisposable
             // Cancellation is expected during shutdown, nothing to report.
             if (!result.Cancelled)
             {
-                // An empty list counts as a failure: a healthy response always
-                // has at least one instance in it.
-                if (result.Trackers is { Count: > 0 } trackers)
+                // A successful empty response means no active instances.
+                // Apply it normally so stale rows and API errors are cleared.
+                if (result.Trackers is { } trackers)
                     ApplySuccess(trackers, current, now);
                 else
                     ApplyFailure(result, current, now);
@@ -318,7 +318,7 @@ public sealed class TrackerService : IDisposable
         if (!current)
             return;
 
-        ApiError = result.Error ?? "The tracker API returned no instances.";
+        ApiError = result.Error ?? "Tracker API request failed.";
 
         if (result.Exception != null)
             pluginLog.Warning(result.Exception, "Tracker API refresh failed.");
