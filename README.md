@@ -26,13 +26,13 @@ Once installed, type `/pots` in-game to open the tracker.
 ## Features
 
 - **Pot timers** — See the next predicted pot spawn and countdown for South Horn and North Horn.
-- **Datacenter filtering** — Supports Aether, Primal, Crystal, Dynamis, and Materia.
+- **Region filtering** — Supports North America (Aether, Primal, Crystal, Dynamis), Europe (Chaos, Light), and Oceania (Materia).
 - **Instance matching** — Attempts to identify your current instance using active FATEs and Critical Engagements. Still experimental, so matches aren't always correct.
 - **Instance highlighting** — Highlights your matched instance in the tracker table.
 - **Lifestream integration** — Travel directly to the selected datacenter and Horn using Lifestream.
 - **Map markers** — Open the in-game map at the predicted pot location, either manually or automatically after traveling.
-- **Overlay** — Displays the next upcoming pot for your current datacenter without needing the main window open.
-- **Sortable table** — Sort instances by datacenter, zone, FATE/CE activity, next pot, or countdown.
+- **Overlay** — Displays the next upcoming pot for your current region without needing the main window open, with compact NA and EU labels.
+- **Sortable table** — Sort instances by region, zone, FATE/CE activity, next pot, or countdown.
 - **Automatic refreshing** — Fetches updated tracker data every 45 seconds while the window is open, with additional refreshes based on in-game activity.
 
 ## Supported FATEs
@@ -54,9 +54,9 @@ Type `/pots` in-game to open the tracker or `/potssettings` in game to open up s
 
 ### Main Window
 
-The main window lists reported instances from your selected datacenters, including their latest FATE and CE activity, predicted next pot, and countdown.
+The main window lists reported instances from your selected regions, including their latest FATE and CE activity, predicted next pot, and countdown.
 
-You can sort the table, change datacenter filters, and refresh the data manually.
+You can sort the table, toggle the North America, Europe, and Materia filters, and refresh the data manually. The Europe filter loads reports from both Chaos and Light.
 
 Select an instance to access the travel options:
 
@@ -80,7 +80,7 @@ Lifestream handles the actual travel process. Persistent Pots Tracker only sends
 
 ### Overlay
 
-The overlay shows the next predicted pot for your current datacenter, along with its zone and countdown.
+The overlay shows the next predicted pot for your current region, along with its zone and countdown. Chaos and Light share the Europe region, displayed as `EU`; North America is displayed as `NA`.
 
 You can keep it open while playing instead of checking the full tracker window. Clicking the overlay opens the main window.
 
@@ -96,7 +96,7 @@ When it finds a unique match, that instance is highlighted in the table.
 
 ## Things to Know
 
-- Only supports NA + Oceania Physical Data Centers. Maybe will expand in the future if there's demand.
+- Supports North America, Europe (Chaos and Light), and Oceania (Materia).
 - Spawn times are estimates based on community-reported data, not guaranteed spawn times.
 - Tracker information can be delayed or incomplete.
 - Automatic instance matching isn't always accurate.
