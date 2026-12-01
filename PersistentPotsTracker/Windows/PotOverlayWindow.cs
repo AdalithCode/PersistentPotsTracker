@@ -57,7 +57,12 @@ public class PotOverlayWindow : Window
         if (region == "Unknown")
             return "Pots: Region unknown";
 
-        var displayRegion = region == "North America" ? "NA" : region;
+        var displayRegion = region switch
+        {
+            "North America" => "NA",
+            "Europe" => "EU",
+            _ => region
+        };
 
         if (spawnedPot != null)
         {
@@ -176,10 +181,12 @@ public class PotOverlayWindow : Window
         _ => zone
     };
 
-    private static string GetRegion(string datacenter) =>
-        datacenter is "Aether" or "Primal" or "Crystal" or "Dynamis" or "North America"
-            ? "North America"
-            : datacenter;
+    private static string GetRegion(string datacenter) => datacenter switch
+    {
+        "Aether" or "Primal" or "Crystal" or "Dynamis" or "North America" => "North America",
+        "Chaos" or "Light" or "Europe" => "Europe",
+        _ => datacenter
+    };
 
     private static string FormatCountdown(long seconds)
     {

@@ -183,6 +183,8 @@ public sealed class Plugin : IDalamudPlugin
     {
         4 => "Aether",
         5 => "Primal",
+        6 => "Chaos",
+        7 => "Light",
         8 => "Crystal",
         9 => "Materia",
         11 => "Dynamis",
