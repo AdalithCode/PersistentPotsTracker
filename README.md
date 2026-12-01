@@ -33,7 +33,7 @@ Once installed, type `/pots` in-game to open the tracker.
 - **Map markers** — Open the in-game map at the predicted pot location, either manually or automatically after traveling.
 - **Overlay** — Displays the next upcoming pot for your current region without needing the main window open, with compact NA and EU labels.
 - **Sortable table** — Sort instances by region, zone, FATE/CE activity, next pot, or countdown.
-- **Automatic refreshing** — Fetches updated tracker data every 45 seconds while the window is open, with additional refreshes based on in-game activity.
+- **Automatic refreshing** — Fetches updated tracker data every 45 seconds while the main window is open or the overlay is enabled, with additional refreshes based on in-game activity.
 
 ## Supported FATEs
 
@@ -41,12 +41,6 @@ Once installed, type `/pots` in-game to open the tracker.
 |---|---|
 | South Horn | Persistent Pots, Pleading Pots |
 | North Horn | Daylight Pottery, In a Pot of Bother |
-
-## Installation
-
-Persistent Pots Tracker is a third-party Dalamud plugin and isn't available through the official plugin repository.
-
-A custom repository URL and installation instructions will be added here when the first release is ready.
 
 ## Usage
 

@@ -50,7 +50,7 @@ public sealed class TrackerApiClient : IDisposable
             MaxResponseContentBufferSize = MaxResponseBytes
         };
 
-        httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("PersistentPotsTracker/0.1.0");
+        httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("PersistentPotsTracker/1.0.0.0");
     }
 
     public async Task<List<TrackerData>> GetTrackersAsync(

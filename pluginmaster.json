@@ -4,11 +4,11 @@
     "Author": "Adalith",
     "Name": "Persistent Pots Tracker",
     "InternalName": "PersistentPotsTracker",
-    "AssemblyVersion": "0.0.0.2",
+    "AssemblyVersion": "1.0.0.0",
     "DalamudApiLevel": 15,
     "ApplicableVersion": "any",
     "Punchline": "Track upcoming Pot FATEs in Occult Crescent.",
-    "Description": "Track upcoming Pot FATEs in South Horn and North Horn, with countdowns, instance matching, and Lifestream travel.",
+    "Description": "Track upcoming Pot FATEs in South Horn and North Horn across North America, Europe, and Oceania, with countdowns, instance predictions, and Lifestream travel.",
     "RepoUrl": "https://github.com/AdamGithubWork/PersistentPotsTracker",
     "Tags": [
       "occult crescent",
@@ -17,7 +17,7 @@
     ],
     "IconUrl": "https://raw.githubusercontent.com/AdamGithubWork/PersistentPotsTracker/master/PersistentPotsTracker/images/icon.png?v=2",
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/AdamGithubWork/PersistentPotsTracker/releases/download/v0.0.0.2/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/AdamGithubWork/PersistentPotsTracker/releases/download/v0.0.0.2/latest.zip"
+    "DownloadLinkInstall": "https://github.com/AdamGithubWork/PersistentPotsTracker/releases/download/v1.0.0.0/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/AdamGithubWork/PersistentPotsTracker/releases/download/v1.0.0.0/latest.zip"
   }
 ]
