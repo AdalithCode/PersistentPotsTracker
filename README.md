@@ -26,7 +26,7 @@ Once installed, type `/pots` in-game to open the tracker.
 ## Features
 
 - **Pot timers** — See the next predicted pot spawn and countdown for South Horn and North Horn.
-- **Region filtering** — Supports North America (Aether, Primal, Crystal, Dynamis), Europe (Chaos, Light), and Oceania (Materia).
+- **Region filtering** — Supports North America, Europe, and Oceania (Materia).
 - **Instance matching** — Attempts to identify your current instance using active FATEs and Critical Engagements. Still experimental, so matches aren't always correct.
 - **Instance highlighting** — Highlights your matched instance in the tracker table.
 - **Lifestream integration** — Travel directly to the selected datacenter and Horn using Lifestream.
@@ -34,13 +34,6 @@ Once installed, type `/pots` in-game to open the tracker.
 - **Overlay** — Displays the next upcoming pot for your current region without needing the main window open, with compact NA and EU labels.
 - **Sortable table** — Sort instances by region, zone, FATE/CE activity, next pot, or countdown.
 - **Automatic refreshing** — Fetches updated tracker data every 45 seconds while the main window is open or the overlay is enabled, with additional refreshes based on in-game activity.
-
-## Supported FATEs
-
-| Area | FATEs |
-|---|---|
-| South Horn | Persistent Pots, Pleading Pots |
-| North Horn | Daylight Pottery, In a Pot of Bother |
 
 ## Usage
 
@@ -50,7 +43,7 @@ Type `/pots` in-game to open the tracker or `/potssettings` in game to open up s
 
 The main window lists reported instances from your selected regions, including their latest FATE and CE activity, predicted next pot, and countdown.
 
-You can sort the table, toggle the North America, Europe, and Materia filters, and refresh the data manually. The Europe filter loads reports from both Chaos and Light.
+You can sort the table, toggle the North America, Europe, and Materia filters, and refresh the data manually.
 
 Select an instance to access the travel options:
 
@@ -74,7 +67,7 @@ Lifestream handles the actual travel process. Persistent Pots Tracker only sends
 
 ### Overlay
 
-The overlay shows the next predicted pot for your current region, along with its zone and countdown. Chaos and Light share the Europe region, displayed as `EU`; North America is displayed as `NA`.
+The overlay shows the next predicted pot for your current region, along with its zone and countdown.
 
 You can keep it open while playing instead of checking the full tracker window. Clicking the overlay opens the main window.
 
@@ -86,16 +79,15 @@ To work around this, the plugin compares the FATEs and Critical Engagements curr
 
 The strongest matching candidate is highlighted in the table. Matching CE activity takes priority, with recent matching FATEs providing additional evidence. The prediction is rechecked every two seconds against the latest available tracker data and can change or clear as activity changes. Ties retain the current prediction only while it remains among the strongest candidates; otherwise no instance is highlighted.
 
-**This feature is experimental.** It can take some time to find a match, and sometimes it picks the wrong instance. If you're relying on a particular spawn, double-check the instance against the website.
+**This feature is really experimental and is prone to errors.** It can take some time to find a match, and sometimes it picks the wrong instance. If you're relying on a particular spawn, double-check the instance against the website.
 
 ## Things to Know
 
-- Supports North America, Europe (Chaos and Light), and Oceania (Materia).
+- Supports North America, Europe, and Oceania (Materia).
 - Spawn times are estimates based on community-reported data, not guaranteed spawn times.
 - Tracker information can be delayed or incomplete.
 - Automatic instance matching isn't always accurate.
 - Travel requires Lifestream, but the rest of the plugin can be used without it.
-- An internet connection is required to retrieve tracker data.
 - The plugin makes requests to a public community API and may temporarily stop refreshing if the API is unavailable or rate-limits requests.
 
 ## Credits
