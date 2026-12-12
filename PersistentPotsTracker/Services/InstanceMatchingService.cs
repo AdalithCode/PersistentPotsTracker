@@ -11,6 +11,7 @@ public class InstanceMatchingService
     // Briefly tolerate recent spawn reports marked ended, since tracker data
     // can lag local activity. FATEs still reported active have no spawn-age cutoff.
     private const long RecentFateWindowSeconds = 90;
+    private const long EndedCEGraceSeconds = 60;
 
     private readonly IFateTable fateTable;
     private readonly IPluginLog pluginLog;
@@ -18,6 +19,7 @@ public class InstanceMatchingService
     private bool hasActivitySnapshot;
     private HashSet<int> previousFateIds = new();
     private HashSet<int> previousCEIds = new();
+    private readonly Dictionary<int, long> recentlyEndedCEs = new();
 
     public int? MatchedTrackerId { get; private set; }
 
@@ -50,6 +52,19 @@ public class InstanceMatchingService
     // The first call only records a baseline, so it never reports new activity.
     public bool CheckForNewActivity(HashSet<int> currentFates, HashSet<int> currentCEs)
     {
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        foreach (var ceId in previousCEIds)
+        {
+            if (!currentCEs.Contains(ceId))
+                recentlyEndedCEs[ceId] = now;
+        }
+
+        foreach (var ceId in recentlyEndedCEs.Keys.ToArray())
+        {
+            if (currentCEs.Contains(ceId) || now - recentlyEndedCEs[ceId] >= EndedCEGraceSeconds)
+                recentlyEndedCEs.Remove(ceId);
+        }
+
         bool hasNewActivity = hasActivitySnapshot &&
             (currentFates.Any(id => !previousFateIds.Contains(id)) ||
              currentCEs.Any(id => !previousCEIds.Contains(id)));
@@ -63,7 +78,7 @@ public class InstanceMatchingService
 
     public bool TryMatch(IReadOnlyCollection<TrackerData> trackers, HashSet<int> localFates, HashSet<int> localCEs, string datacenter, uint territoryId)
     {
-        var match = FindMatch(trackers, localFates, localCEs, datacenter, territoryId, MatchedTrackerId, out int candidateCount);
+        var match = FindMatch(trackers, localFates, localCEs, datacenter, territoryId, MatchedTrackerId, out int candidateCount, recentlyEndedCEs);
 
         if (match == MatchedTrackerId)
             return match.HasValue;
@@ -94,6 +109,7 @@ public class InstanceMatchingService
         hasActivitySnapshot = false;
         previousFateIds = new();
         previousCEIds = new();
+        recentlyEndedCEs.Clear();
     }
 
     private static int? FindMatch(
@@ -103,7 +119,8 @@ public class InstanceMatchingService
         string datacenter,
         uint territoryId,
         int? currentTrackerId,
-        out int candidateCount)
+        out int candidateCount,
+        IReadOnlyDictionary<int, long>? recentlyEndedCEs = null)
     {
         candidateCount = 0;
 
@@ -134,7 +151,7 @@ public class InstanceMatchingService
             if (!matchesDatacenter)
                 continue;
 
-            var score = GetMatchScore(tracker, localFates, localCEs, now);
+            var score = GetMatchScore(tracker, localFates, localCEs, now, recentlyEndedCEs);
             if (score == (0, 0))
                 continue;
 
@@ -158,7 +175,7 @@ public class InstanceMatchingService
         return candidateCount == 1 ? matchingTrackerId : currentIsBest ? currentTrackerId : null;
     }
 
-    private static (int CEs, int Fates) GetMatchScore(TrackerData tracker, HashSet<int> localFates, HashSet<int> localCEs, long now)
+    private static (int CEs, int Fates) GetMatchScore(TrackerData tracker, HashSet<int> localFates, HashSet<int> localCEs, long now, IReadOnlyDictionary<int, long>? recentlyEndedCEs)
     {
         bool hasActiveCE = false;
         var matchingCEs = new HashSet<int>();
@@ -167,6 +184,15 @@ public class InstanceMatchingService
         foreach (var ce in tracker.GetEncounters())
         {
             if (ce.SpawnTime <= 0 || ce.SpawnTime > now || ce.DeathTime != 0)
+                continue;
+
+            // A CE we just saw disappear may still be active in a delayed
+            // report. Ignore that old report briefly; it adds no match evidence.
+            if (!localCEs.Contains(ce.FateId) &&
+                recentlyEndedCEs != null &&
+                recentlyEndedCEs.TryGetValue(ce.FateId, out var endedAt) &&
+                ce.SpawnTime <= endedAt &&
+                now >= endedAt && now - endedAt < EndedCEGraceSeconds)
                 continue;
 
             hasActiveCE = true;
