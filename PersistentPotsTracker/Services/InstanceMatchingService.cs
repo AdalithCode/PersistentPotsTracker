@@ -8,8 +8,8 @@ namespace PersistentPotsTracker.Services;
 
 public class InstanceMatchingService
 {
-    // FATEs older than this have usually ended or been replaced by the time
-    // another player's tracker reports them.
+    // Briefly tolerate recent spawn reports marked ended, since tracker data
+    // can lag local activity. FATEs still reported active have no spawn-age cutoff.
     private const long RecentFateWindowSeconds = 90;
 
     private readonly IFateTable fateTable;
@@ -187,7 +187,7 @@ public class InstanceMatchingService
         var matchingFates = tracker.GetFates().Where(fate =>
             fate.SpawnTime > 0 &&
             fate.SpawnTime <= now &&
-            now - fate.SpawnTime <= RecentFateWindowSeconds &&
+            (fate.DeathTime == 0 || now - fate.SpawnTime <= RecentFateWindowSeconds) &&
             localFates.Contains(fate.FateId))
             .Select(fate => fate.FateId)
             .Distinct()
