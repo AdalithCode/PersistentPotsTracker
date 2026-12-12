@@ -154,6 +154,20 @@ public class MainWindow : Window
             ImGui.TextColored(WarningColor, "Lifestream not found: travel is disabled");
         }
 
+        if (plugin.InsideHorn)
+        {
+            var playerCount = plugin.GetCurrentInstancePlayerCount();
+            if (playerCount.HasValue)
+                ImGui.Text($"Players in your Horn (cached): {playerCount.Value}");
+            else
+                ImGui.TextDisabled("Players in your Horn: unavailable");
+
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("Reads the game's cached Adventurer List for your current Horn.\n" +
+                    "Open or refresh that list in-game to update it.\n" +
+                    "Players listed in other areas are excluded. This is not a live population total.");
+        }
+
         if (!string.IsNullOrEmpty(plugin.ApiError))
         {
             // The message can contain exception text, so draw it unformatted.

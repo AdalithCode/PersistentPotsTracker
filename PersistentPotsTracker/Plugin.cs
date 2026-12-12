@@ -2,6 +2,7 @@ using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Client.UI.Info;
 using PersistentPotsTracker.Models;
 using PersistentPotsTracker.Services;
 using PersistentPotsTracker.Windows;
@@ -117,6 +118,33 @@ public sealed class Plugin : IDalamudPlugin
     public void DatacenterSelectionChanged() => trackerService.DatacenterSelectionChanged();
 
     public Task RefreshTrackersAsync() => trackerService.RefreshAsync();
+
+    // This is the game's cached member list, not a live API population count.
+    public unsafe int? GetCurrentInstancePlayerCount()
+    {
+        if (!InsideHorn || !playerState.IsLoaded || playerState.ContentId == 0)
+            return null;
+
+        var members = InfoProxyContentMember.Instance();
+        if (members == null || members->CharData == null || members->EntryCount == 0 ||
+            members->EntryCount > members->MemberData.Length)
+            return null;
+
+        var count = 0;
+        var containsLocalPlayer = false;
+        for (var i = 0; i < members->EntryCount; i++)
+        {
+            if (members->MemberData[i].Location != ClientState.TerritoryType)
+                continue;
+
+            count++;
+            if (members->CharData[i].ContentId == playerState.ContentId)
+                containsLocalPlayer = true;
+        }
+
+        // An unloaded list must not masquerade as an empty instance.
+        return containsLocalPlayer ? count : null;
+    }
 
     public string GetCurrentDatacenter()
     {

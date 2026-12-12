@@ -29,6 +29,7 @@ Once installed, type `/pots` in-game to open the tracker.
 - **Region filtering** — Supports North America, Europe, and Oceania (Materia).
 - **Instance matching** — Attempts to identify your current instance using active FATEs and Critical Engagements. Still experimental, so matches aren't always correct.
 - **Instance highlighting** — Highlights your matched instance in the tracker table.
+- **Player count** — Shows a cached count for your current Horn from the game's Adventurer List. Open or refresh that list in-game to update it. Players listed in other areas are excluded; unavailable data is shown as unavailable.
 - **Lifestream integration** — Travel directly to the selected datacenter and Horn using Lifestream.
 - **Map markers** — Open the in-game map at the predicted pot location, either manually or automatically after traveling.
 - **Overlay** — Displays the next upcoming pot for your current region without needing the main window open, with compact NA and EU labels.
