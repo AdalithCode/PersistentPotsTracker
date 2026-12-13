@@ -164,8 +164,9 @@ public class MainWindow : Window
 
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("Reads the game's cached Adventurer List for your current Horn.\n" +
-                    "Open or refresh that list in-game to update it.\n" +
-                    "Players listed in other areas are excluded. This is not a live population total.");
+                    "Requested automatically on entry, then refreshed every 30 seconds.\n" +
+                    "Displays the game's reported member count, cached between updates.\n\n" +
+                    plugin.InstancePlayerCountStatus);
         }
 
         if (!string.IsNullOrEmpty(plugin.ApiError))

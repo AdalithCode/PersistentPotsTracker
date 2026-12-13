@@ -22,6 +22,8 @@ public sealed class Plugin : IDalamudPlugin
     // The local FATE/CE scan and match attempt run on this interval rather
     // than every frame.
     private static readonly TimeSpan MatchInterval = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan MemberListRefreshInterval = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan MemberListRetryInterval = TimeSpan.FromSeconds(5);
 
     private readonly IDalamudPluginInterface pluginInterface;
     private readonly ICommandManager commandManager;
@@ -39,6 +41,9 @@ public sealed class Plugin : IDalamudPlugin
     private readonly PotOverlayWindow potOverlayWindow;
 
     private DateTime lastMatchCheck = DateTime.MinValue;
+    private DateTime nextMemberListRequest = DateTime.MinValue;
+    public string InstancePlayerCountStatus { get; private set; } = "Waiting for member data.";
+    private string memberListRequestStatus = "No request attempted yet.";
     private bool disposed;
 
     public IClientState ClientState { get; }
@@ -122,28 +127,30 @@ public sealed class Plugin : IDalamudPlugin
     // This is the game's cached member list, not a live API population count.
     public unsafe int? GetCurrentInstancePlayerCount()
     {
-        if (!InsideHorn || !playerState.IsLoaded || playerState.ContentId == 0)
-            return null;
-
-        var members = InfoProxyContentMember.Instance();
-        if (members == null || members->CharData == null || members->EntryCount == 0 ||
-            members->EntryCount > members->MemberData.Length)
-            return null;
-
-        var count = 0;
-        var containsLocalPlayer = false;
-        for (var i = 0; i < members->EntryCount; i++)
+        if (!InsideHorn || !playerState.IsLoaded)
         {
-            if (members->MemberData[i].Location != ClientState.TerritoryType)
-                continue;
-
-            count++;
-            if (members->CharData[i].ContentId == playerState.ContentId)
-                containsLocalPlayer = true;
+            InstancePlayerCountStatus = "Waiting for the Horn to finish loading.";
+            return null;
         }
 
-        // An unloaded list must not masquerade as an empty instance.
-        return containsLocalPlayer ? count : null;
+        var members = InfoProxyContentMember.Instance();
+        if (members == null)
+        {
+            InstancePlayerCountStatus = "The game's member list is not available yet.";
+            return null;
+        }
+
+        var entryCount = members->GetEntryCount();
+        if (entryCount == 0 || entryCount > members->MemberData.Length)
+        {
+            InstancePlayerCountStatus = $"Waiting for member rows (count {entryCount}, raw {members->EntryCount}).\n{memberListRequestStatus}";
+            return null;
+        }
+
+        // The list already reports the instance total; individual rows need
+        // not contain usable character IDs or territory information.
+        InstancePlayerCountStatus = "Showing the game's reported instance member count.";
+        return (int)entryCount;
     }
 
     public string GetCurrentDatacenter()
@@ -224,6 +231,8 @@ public sealed class Plugin : IDalamudPlugin
     private void OnTerritoryChanged(uint territoryId)
     {
         InsideHorn = IsHornTerritory(territoryId);
+        nextMemberListRequest = DateTime.MinValue;
+        memberListRequestStatus = "No request attempted for this area yet.";
         instanceMatchingService.Reset();
         trackerService.OnTerritoryChanged(InsideHorn);
     }
@@ -234,6 +243,8 @@ public sealed class Plugin : IDalamudPlugin
             return;
 
         var now = DateTime.UtcNow;
+
+        UpdateInstanceMembers(now);
 
         // Lifestream is only polled while a travel is pending.
         if (potMapService.HasPendingTravel)
@@ -246,6 +257,29 @@ public sealed class Plugin : IDalamudPlugin
         }
 
         trackerService.Update(now, InsideHorn, MatchedTrackerId.HasValue, mainWindow.IsOpen);
+    }
+
+    private unsafe void UpdateInstanceMembers(DateTime now)
+    {
+        if (!InsideHorn || !playerState.IsLoaded || playerState.ContentId == 0)
+        {
+            nextMemberListRequest = DateTime.MinValue;
+            return;
+        }
+
+        if (now < nextMemberListRequest)
+            return;
+
+        // Request the list directly on the game thread; no UI needs to open.
+        // Throttle unsuccessful requests too while the zone is loading.
+        nextMemberListRequest = now + MemberListRetryInterval;
+        var members = InfoProxyContentMember.Instance();
+        if (members != null)
+        {
+            var sent = members->RequestData();
+            memberListRequestStatus = sent ? "Member request accepted." : "Member request returned false; retrying automatically.";
+            nextMemberListRequest = now + (sent ? MemberListRefreshInterval : MemberListRetryInterval);
+        }
     }
 
     private void UpdatePendingTravel(DateTime now)
